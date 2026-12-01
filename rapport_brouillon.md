@@ -1,8 +1,53 @@
-# Projet : clustering sous contrainte d'ordre
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
 
-**Master MLSD, 2026/2027**
-**Auteurs :** [Nom A], [Nom B]
-**Rendu :** 27/11/2026 (FI) ou 04/12/2026 (FA)
+<!-- PAGE DE GARDE -->
+<div style="text-align: center; font-family: 'Segoe UI', Arial, sans-serif; padding-top: 20px;">
+
+  <img src="images/logo_fac.jpg" alt="Logo Université" style="max-height: 110px; margin-bottom: 20px;">
+
+  <p style="font-size: 16px; color: #555; margin: 0; text-transform: uppercase; letter-spacing: 1px;">
+    Université Paris Cité
+  </p>
+  <p style="font-size: 14px; color: #666; margin-top: 5px;">
+    UFR de Mathématiques et Informatique • Master MLSD (2026–2027)
+  </p>
+
+  <hr style="width: 60%; border: 0; border-top: 1px solid #ccc; margin: 50px auto;">
+
+  <p style="font-size: 14px; font-weight: bold; color: #2c3e50; text-transform: uppercase; letter-spacing: 1.5px;">
+    Rapport de Projet • Classification Automatique
+  </p>
+
+  <h1 style="font-size: 28px; color: #1a1a1a; margin: 20px 0; line-height: 1.3;">
+    Clustering sous contrainte d'ordre
+  </h1>
+
+  <p style="font-size: 16px; color: #444; font-style: italic; margin-bottom: 60px;">
+    Implémentation et évaluation de l'algorithme de programmation dynamique de Fisher
+  </p>
+
+  <hr style="width: 60%; border: 0; border-top: 1px solid #ccc; margin: 40px auto;">
+
+  <table style="width: 85%; margin: 40px auto; border-collapse: collapse; text-align: left; font-size: 14px; border: none;">
+    <tr>
+      <td style="width: 50%; vertical-align: top; padding: 10px; border: none;">
+        <strong style="color: #2c3e50;">Réalisé par :</strong><br>
+        Eva BERTRAND<br>
+        Hanna SYSOIEVA<br>
+        <span style="color: #666; font-size: 13px;">Parcours : Formation en alternance</span>
+      </td>
+      <td style="width: 50%; vertical-align: top; padding: 10px; border: none; text-align: right;">
+        <strong style="color: #2c3e50;">Date de rendu :</strong><br>
+        04/12/2026
+      </td>
+    </tr>
+  </table>
+
+</div>
+
+<div style="page-break-after: always;"></div>
 
 > Les passages `[À COMPLÉTER]` sont à remplacer par vos résultats. Les notes de rédaction en fin de document sont à supprimer avant le rendu.
 
@@ -12,10 +57,9 @@
 
 De nombreuses données sont naturellement ordonnées dans le temps ou dans l'espace : signaux audio, mesures de capteurs, séries financières. Dans ces cas, on cherche souvent à les découper en segments homogènes, par exemple pour détecter des ruptures ou attribuer des intervalles de temps à des locuteurs différents. Un algorithme de clustering classique comme le k-means ne tient pas compte de l'ordre des observations : une même classe peut regrouper des points très éloignés dans la séquence, ce qui ne correspond pas à une segmentation.
 
-
 La section 2 présente l'algorithme de Fisher et son implémentation. La section 3 traite les données simulées. La section 4 traite les données réelles. La section 5 discute les résultats et la section 6 conclut.
 
----
+<div style="page-break-after: always;"></div>
 
 ## 2. Méthode : programmation dynamique de Fisher
 
@@ -79,13 +123,13 @@ Les partitions sont comparées par :
 - **l'erreur de classement**, c'est-à-dire la proportion d'observations dont la classe estimée diffère de la vraie classe, une fois les classes estimées appariées aux vraies classes ;
 - **le temps de calcul** de chaque méthode.
 
----
+<div style="page-break-after: always;"></div>
 
 ## 3. Application aux données simulées
 
 ### 3.1 Données
 
-La séquence $sequencesimu$ contient $n = 160$ observations en dimension $p = 2$ (variables 1 et 2). La figure 1 montre chaque variable en fonction de l'ordre des données. On y distingue visuellement quatre blocs consécutifs :
+La séquence $sequencesimu$ contient $n = 160$ observations en dimension $p = 2$ (variables 1 et 2). La [figure 1](#fig-1) montre chaque variable en fonction de l'ordre des données. On y distingue visuellement quatre blocs consécutifs :
 
 - environ 1 à 50 : les deux variables oscillent autour de 0 ;
 - environ 51 à 80 : la variable 2 monte autour de 3 à 4 ;
@@ -94,12 +138,17 @@ La séquence $sequencesimu$ contient $n = 160$ observations en dimension $p = 2$
 
 Le bloc 1 et le bloc 3 ont donc des niveaux moyens très proches, mais ils ne sont pas consécutifs. C'est un cas où la contrainte d'ordre est importante. Un algorithme sans contrainte peut être tenté de les regrouper.
 
-![Figure 1 : données brutes `sequencesimu` (variables 1 et 2 en fonction de l'ordre des données).](images/donnees_simu.png)
-*Figure 1 : données brutes `sequencesimu` (variables 1 et 2 en fonction de l'ordre des données).*
+<a id="fig-1"></a>
+<div style="text-align: center; margin: 10px 0;">
+  <img src="images/donnees_simu.png" alt="Figure 1" style="width: 72%;">
+  <p style="font-style: italic; font-size: 0.9em; margin-top: 4px;">Figure 1 : données brutes <code>sequencesimu</code> (variables 1 et 2 en fonction de l'ordre des données).</p>
+</div>
 
 ### 3.2 Choix du nombre de segments
 
-Nous appliquons l'algorithme de Fisher une seule fois avec $K_{\max} = 8$. La matrice $M$ donne alors le critère $C$ pour tout $K \leq 8$, car $C(K) = M[n, K]$. Le tableau 1 et la figure 2 montrent les valeurs obtenues.
+Nous appliquons l'algorithme de Fisher une seule fois avec $K_{\max} = 8$. La matrice $M$ donne alors le critère $C$ pour tout $K \leq 8$, car $C(K) = M[n, K]$. Le [tableau 1](#tab-1) et la [figure 2](#fig-2) montrent les valeurs obtenues.
+
+<a id="tab-1"></a>
 
 | $K$ | Critère $C$ | Gain par rapport à $K-1$ |
 |---|---|---|
@@ -116,24 +165,32 @@ Nous appliquons l'algorithme de Fisher une seule fois avec $K_{\max} = 8$. La ma
 
 Le critère $C$ diminue toujours quand $K$ augmente, il ne peut donc pas servir à choisir $K$ en le minimisant. On utilise la méthode du coude - on cherche le point à partir duquel le gain devient faible. Ici, le gain passe de 43,0 % (de $K=1$ à $K=2$) à 8,3 % (de $K=2$ à $K=3$), puis remonte à 34,9 % de $K=3$ à $K=4$, avant de rester compris entre 2,4 % et 2,8 % pour $K \geq 5$. Le dernier gain important a lieu à $K = 4$. Au-delà, un segment supplémentaire n'améliore presque plus le critère. Nous retenons donc **$K = 4$**, ce qui correspond aux quatre blocs visibles sur les données brutes. Avec $K = 3$, les ruptures sont placées en 81 et 131 et les deux premiers blocs restent regroupés dans un même segment, la rupture supplémentaire apportée par $K = 4$ (en 51) explique le gain important observé.
 
-![Figure 2 : courbe du coude, critère $C$ en fonction de $K$ (Fisher, $K_{\max} = 8$).](images/coude_simule.png)
-
-*Figure 2 : courbe du coude, critère $C$ en fonction de $K$ (Fisher, $K_{\max} = 8$).*
+<a id="fig-2"></a>
+<div style="text-align: center; margin: 10px 0;">
+  <img src="images/coude_simule.png" alt="Figure 2" style="width: 72%;">
+  <p style="font-style: italic; font-size: 0.9em; margin-top: 4px;">Figure 2 : courbe du coude, critère $C$ en fonction de $K$ (Fisher, $K_{\max} = 8$).</p>
+</div>
 
 ### 3.3 Segmentation par l'algorithme de Fisher
 
 Avec $K = 4$, l'algorithme renvoie trois points de rupture, notés $t = (51, 81, 131)$ (début des segments 2, 3 et 4). Les quatre segments sont donc $[1 ; 50]$, $[51 ; 80]$, $[81 ; 130]$ et $[131 ; 160]$, d'effectifs 50, 30, 50 et 30, et le critère vaut $C = 300{,}6$.
 
-Ces ruptures coïncident avec les changements de niveau visibles sur les données brutes (cf. figures 1 et 3). Le segment 1 et le segment 3 ont des niveaux moyens proches, mais ils sont séparés par le segment 2, la contrainte d'ordre les empêche d'être regroupés.
+Ces ruptures coïncident avec les changements de niveau visibles sur les données brutes (cf. [figures 1](#fig-1) et [3](#fig-3)). Le segment 1 et le segment 3 ont des niveaux moyens proches, mais ils sont séparés par le segment 2, la contrainte d'ordre les empêche d'être regroupés.
 
-![Figure 3 : segmentation de Fisher avec $K = 4$ ; les points sont colorés par segment et les ruptures sont marquées par des traits pointillés.](images/fisher_simu.png)
-*Figure 3 : segmentation de Fisher avec $K = 4$ ; les points sont colorés par segment et les ruptures sont marquées par des traits pointillés.*
+<a id="fig-3"></a>
+<div style="text-align: center; margin: 10px 0;">
+  <img src="images/fisher_simu.png" alt="Figure 3" style="width: 72%;">
+  <p style="font-style: italic; font-size: 0.9em; margin-top: 4px;">Figure 3 : segmentation de Fisher avec $K = 4$ ; les points sont colorés par segment et les ruptures sont marquées par des traits pointillés.</p>
+</div>
 
 ### 3.4 Comparaison avec k-means et CAH
 
 <!-- Images déjà disponibles pour cette section : images/simu_fisher_B.png, images/simu_kmeans.png, images/simu_cah.png, images/coude_autres.png -->
 
+<a id="fig-4"></a>
 **[Figure 4 : trois partitions côte à côte (Fisher, k-means, CAH).]**
+
+<a id="tab-comparaison-simu"></a>
 
 | Méthode | Inertie intra-classe | ARI avec Fisher | Segments contigus ? |
 |---|---|---|---|
@@ -145,7 +202,7 @@ Ces ruptures coïncident avec les changements de niveau visibles sur les donnée
 
 *Note : sans contrainte d'ordre, k-means et la CAH peuvent obtenir une inertie plus faible que Fisher, car ils ont plus de liberté (la contrainte restreint l'ensemble des partitions admissibles). Une inertie plus basse ne signifie donc pas une meilleure segmentation.*
 
----
+<div style="page-break-after: always;"></div>
 
 ## 4. Application aux données réelles Aiguillage
 
@@ -154,6 +211,8 @@ Ces ruptures coïncident avec les changements de niveau visibles sur les donnée
 Les données comportent 140 observations dans $\mathbb{R}^{552}$ (une observation est un vecteur de 552 mesures), accompagnées d'une vraie partition en 4 classes (553e colonne). Les classes forment quatre blocs consécutifs d'effectifs 35, 40, 45 et 20, avec des ruptures aux positions 36, 76 et 121. Douze observations sont des doublons exacts d'une observation précédente du fichier ; cela ne gêne pas les algorithmes utilisés. Nous segmentons la séquence en $K = 4$ classes avec Fisher, k-means et la CAH, et nous comparons chaque partition à la vraie partition (ARI, erreur de classement, matrice de confusion, position des ruptures, temps de calcul).
 
 ### 4.2 Résultats
+
+<a id="tab-2"></a>
 
 | Méthode | ARI avec la vraie partition | Erreur de classement | Ruptures trouvées | Temps de calcul |
 |---|---|---|---|---|
@@ -164,25 +223,7 @@ Les données comportent 140 observations dans $\mathbb{R}^{552}$ (une observatio
 
 *Tableau 2 : comparaison des méthodes sur les données `aiguillage` ($K = 4$).*
 
-Pour Fisher, le critère vaut $C = 10\,457\,794{,}8$, valeur identique à l'inertie intra-classe de la vraie partition. Sa matrice de confusion est diagonale (cf. tableau 3).
-
-| vraie \ estimée | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| 1 | 35 | 0 | 0 | 0 |
-| 2 | 0 | 40 | 0 | 0 |
-| 3 | 0 | 0 | 45 | 0 |
-| 4 | 0 | 0 | 0 | 20 |
-
-*Tableau 3 : matrice de confusion de Fisher (lignes : vraie classe, colonnes : classe estimée).*
-
-![Figure 5 : vraie partition (haut) et partition de Fisher (bas) pour $K = 4$ ; les paliers et les ruptures coïncident.](images/fisher_aiguillage.png)
-*Figure 5 : vraie partition (haut) et partition de Fisher (bas) pour $K = 4$ ; les paliers et les ruptures coïncident.*
-
-<!-- Images déjà disponibles pour la comparaison : images/aiguillage_labels.png -->
-
-**[Figure 6 : séquence colorée par la vraie partition et par chaque méthode (Fisher, k-means, CAH).]**
-
-**[TABLEAU : matrices de confusion de k-means et de la CAH.]** Attention : les numéros de classes sont arbitraires pour k-means et la CAH, il faut apparier les classes avant de calculer une erreur de classement.
+Pour Fisher, le critère vaut $C = 10\,457\,794{,}8$, valeur identique à l'inertie intra-classe de la vraie partition. Sa matrice de confusion est diagonale (cf. [tableau 3](#tab-3) en annexe) et les ruptures coïncident exactement avec la vraie partition (cf. [figure 5](#fig-5) en annexe). Les résultats détaillés pour k-means et la CAH sont présentés en annexe ([figure 6](#fig-6) et [tableau 4](#tab-confusion-autres)).
 
 ### 4.3 Analyse
 
@@ -192,7 +233,7 @@ La dimension élevée ($p = 552$) ne pose pas de difficulté pour le critère, q
 
 [À COMPLÉTER (B) : k-means et CAH retrouvent-ils les vraies classes ? Leurs classes sont-elles contiguës ? Écart de leurs ruptures avec les vraies ruptures, erreur de classement et temps de calcul.]
 
----
+<div style="page-break-after: always;"></div>
 
 ## 5. Discussion
 
@@ -209,9 +250,37 @@ La dimension élevée ($p = 552$) ne pose pas de difficulté pour le critère, q
 
 [À COMPLÉTER : rappel de ce qui a été fait (implémentation et validation de l'algorithme de Fisher, deux applications), des principaux résultats chiffrés (ARI, ruptures retrouvées), de l'apport de la contrainte d'ordre, et d'une ou deux perspectives, par exemple des sommes cumulées pour accélérer le calcul de $D$, ou un critère de sélection de $K$ tel que BIC ou un critère pénalisé.]
 
----
+<div style="page-break-after: always;"></div>
 
-## Annexe : code
+## Annexe
+
+### A.1 Matrices de confusion et graphiques complémentaires (`aiguillage`)
+
+<a id="tab-3"></a>
+
+| vraie \ estimée | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | 35 | 0 | 0 | 0 |
+| 2 | 0 | 40 | 0 | 0 |
+| 3 | 0 | 0 | 45 | 0 |
+| 4 | 0 | 0 | 0 | 20 |
+
+*Tableau 3 : matrice de confusion de Fisher sur `aiguillage` (lignes : vraie classe, colonnes : classe estimée).*
+
+<a id="tab-confusion-autres"></a>
+**[Tableau 4 : matrices de confusion de k-means et de la CAH.]** Attention : les numéros de classes sont arbitraires pour k-means et la CAH, il faut apparier les classes avant de calculer une erreur de classement.
+
+<a id="fig-5"></a>
+<div style="text-align: center; margin: 10px 0;">
+  <img src="images/fisher_aiguillage.png" alt="Figure 5" style="width: 72%;">
+  <p style="font-style: italic; font-size: 0.9em; margin-top: 4px;">Figure 5 : vraie partition (haut) et partition de Fisher (bas) pour $K = 4$ ; les paliers et les ruptures coïncident.</p>
+</div>
+
+<!-- Images déjà disponibles pour la comparaison : images/aiguillage_labels.png -->
+<a id="fig-6"></a>
+**[Figure 6 : séquence colorée par la vraie partition et par chaque méthode (Fisher, k-means, CAH).]**
+
+### A.2 Code source
 
 Le code Python complet (`fisher.py`, `utils.py`, `autres_algos.py`, `test_fisher.py`, `main.py`) est fourni avec ce rapport. *[Ne pas recopier le code dans le rapport, pour respecter la limite de 10 pages.]*
 
