@@ -49,7 +49,6 @@
 
 <div style="page-break-after: always;"></div>
 
-> Les passages `[À COMPLÉTER]` sont à remplacer par vos résultats. Les notes de rédaction en fin de document sont à supprimer avant le rendu.
 
 ---
 
@@ -185,22 +184,29 @@ Ces ruptures coïncident avec les changements de niveau visibles sur les donnée
 
 ### 3.4 Comparaison avec k-means et CAH
 
-<!-- Images déjà disponibles pour cette section : images/simu_fisher_B.png, images/simu_kmeans.png, images/simu_cah.png, images/coude_autres.png -->
-
 <a id="fig-4"></a>
-**[Figure 4 : trois partitions côte à côte (Fisher, k-means, CAH).]**
+<div style="text-align: center; margin: 10px 0;">
+  <img src="images/simu_fisher_B.png" alt="Fisher" style="width: 32%;">
+  <img src="images/simu_kmeans.png" alt="k-means" style="width: 32%;">
+  <img src="images/simu_cah.png" alt="CAH" style="width: 32%;">
+  <p style="font-style: italic; font-size: 0.9em; margin-top: 4px;">Figure 4 : partitions de Fisher (gauche), de k-means (centre) et de la CAH (droite) pour $K = 4$.</p>
+</div>
 
 <a id="tab-comparaison-simu"></a>
 
 | Méthode | Inertie intra-classe | ARI avec Fisher | Segments contigus ? |
 |---|---|---|---|
-| Fisher | 300,6 | 1 | oui |
-| k-means | [ ] | [ ] | [oui / non] |
-| CAH (Ward) | [ ] | [ ] | [oui / non] |
+| Fisher | 300.6 | 1 | oui |
+| k-means | 202.9 | 0.390 | non |
+| CAH (Ward) | 246.6 | 0.392 | non |
 
-[À COMMENTER : les classes des autres méthodes sont-elles des intervalles ? Où se situent les différences (zones de transition, classes mélangées dans le temps) ?]
+*Comparaison des trois méthodes sur `sequencesimu` ($K = 4$).*
 
-*Note : sans contrainte d'ordre, k-means et la CAH peuvent obtenir une inertie plus faible que Fisher, car ils ont plus de liberté (la contrainte restreint l'ensemble des partitions admissibles). Une inertie plus basse ne signifie donc pas une meilleure segmentation.*
+Aucune des deux autres méthodes ne produit des intervalles : k-means change de classe 75 fois le long de la séquence et la CAH 45 fois, contre 3 pour Fisher. Les ARI avec Fisher sont faibles (0,390 et 0,392).
+
+Les tableaux croisés avec Fisher montrent où se trouvent les différences. Les blocs 2 et 4, dont les niveaux sont éloignés des autres, sont assez bien retrouvés : 28 des 30 observations du bloc 2 et 27 des 30 du bloc 4 tombent dans une même classe de k-means. Le problème vient des blocs 1 et 3, dont les niveaux sont proches autour de $(0, 0)$. La CAH les réunit : 44 observations du bloc 1 et 41 du bloc 3 sont dans la même classe. K-means les mélange dans deux classes qui contiennent chacune des points des deux blocs. Ces classes regroupent donc des observations séparées dans le temps.
+
+L'inertie de Fisher (300,6) est la plus élevée, celle de k-means la plus basse (202,9). K-means et la CAH minimisent l'inertie sur un ensemble de partitions plus vaste, sans contrainte d'ordre. Une inertie plus basse ne signifie pas une meilleure segmentation : elle correspond à des classes qui ignorent la structure temporelle visible sur la [figure 1](#fig-1).
 
 <div style="page-break-after: always;"></div>
 
@@ -218,8 +224,8 @@ Les données comportent 140 observations dans $\mathbb{R}^{552}$ (une observatio
 |---|---|---|---|---|
 | Vraie partition | 1 | 0 | 36, 76, 121 | n.a. |
 | Fisher | 1,000 | 0 % | 36, 76, 121 | 2,12 s |
-| k-means | [ ] | [ ] | [ ] | [ ] s |
-| CAH (Ward) | [ ] | [ ] | [ ] | [ ] s |
+| k-means | 0,943 | 2,1 % (3 obs.) | 9 | 0,055 s |
+| CAH (Ward) | 0,859 | 5,7 % (8 obs.) | 7 | 0,004 s |
 
 *Tableau 2 : comparaison des méthodes sur les données `aiguillage` ($K = 4$).*
 
@@ -231,24 +237,30 @@ Avec $K = 4$, l'algorithme de Fisher retrouve exactement la vraie partition : le
 
 La dimension élevée ($p = 552$) ne pose pas de difficulté pour le critère, qui additionne simplement les carrés des écarts sur toutes les variables ; elle se voit surtout sur le temps de calcul (2,12 s), qui s'explique principalement par le calcul de la matrice $D$, de coût $O(n^3 p)$.
 
-[À COMPLÉTER (B) : k-means et CAH retrouvent-ils les vraies classes ? Leurs classes sont-elles contiguës ? Écart de leurs ruptures avec les vraies ruptures, erreur de classement et temps de calcul.]
+K-means et la CAH retrouvent en majorité la structure mais complétement. Les classes 3 et 4 sont retrouvées par les deux méthodes. K-means se trompe sur 3 observations (erreur de 2,1%, ARI=0,943). La CAH se trompe sur 8 observations (erreur de 5,7 %, ARI de 0,859) : les 7 observations (vraie = classe 1) sont classées en classe 2, et une observation (classe 2) est placée dans la classe 1. Leurs classes ne sont pas contiguës : k-means présente 9 changements de classe et la CAH 7, au lieu de 3. Chacune a retrouvé les ruptures mais ajoute des changements isolés.
+
+A souligner que l'inertie de k-means (10 346 193) est plus basse que celle de la vraie partition (10 457 795), alors que sa partition est moins correcte. Celle de la CAH (10 599 310) est plus haute. Fisher est optimal parmi les partitions en intervalles, famille où appartient la vraie partition.
+
+Fisher est la méthode la plus lente (0,66s contre 0,055s pour k-means et 0,004s pour CAH). Cela s'explique car il calcule tous les diamètres $D(a, b)$ de la séquence. Néanmoins les trois temps restent faibles (pour $n = 140$).
 
 <div style="page-break-after: always;"></div>
 
 ## 5. Discussion
 
 - **Optimalité.** Fisher fournit l'optimum global du critère $C$ sous contrainte d'ordre, alors que k-means ne garantit qu'un optimum local qui dépend de l'initialisation. Sur `aiguillage`, cet optimum coïncide avec la vraie partition.
-- **Rôle de la contrainte d'ordre.** Sur `sequencesimu`, les blocs 1 et 3 ont des niveaux moyens proches mais sont séparés dans le temps ; Fisher les garde distincts par construction, alors qu'un clustering sans contrainte peut les regrouper. [B : confirmer avec les résultats de k-means et de la CAH.]
+- **Rôle de la contrainte d'ordre.** Sur `sequencesimu`, les blocs 1 et 3 ont des niveaux moyens proches mais sont séparés dans le temps ; Fisher les garde distincts par construction, alors qu'un clustering sans contrainte peut les regrouper. La CAH regroupe 44 observations du bloc 1 et 41 du bloc 3 (45 changements de classe), et k-means les mélange dans deux classes (75 changements), contre 3 pour Fisher.
 - **Choix de $K$.** La méthode du coude est subjective : le critère $C$ diminue toujours avec $K$. Sur `sequencesimu`, le coude est net à $K = 4$ (gain de 34,9 % de $K=3$ à $K=4$, puis moins de 3 % par segment ajouté). Sur `aiguillage`, $K = 4$ est imposé par l'énoncé.
 - **Temps de calcul.** 2,12 s sur `aiguillage` ($n = 140$, $p = 552$). La récurrence coûte $O(K n^2)$ ; le calcul naïf de la matrice $D$ coûte $O(n^3 p)$ et pourrait être ramené à $O(n^2 p)$ avec des sommes cumulées. Le temps dépend de la machine et n'a de sens que pour comparer les méthodes entre elles.
 - **Limites.** Le critère (inertie intra-classe) suppose des segments homogènes en moyenne ; il détecte mal des changements de variance ou de dynamique sans changement de moyenne. Les données ne sont pas standardisées : une variable de grande échelle pèse davantage dans le critère. Le coût en mémoire est en $O(n^2)$, ce qui limite la méthode aux séquences de taille raisonnable.
-- **Comparaison avec les autres méthodes.** [À COMPLÉTER (B) : synthèse des résultats de k-means et de la CAH sur les deux jeux de données.]
+- **Comparaison avec les autres méthodes.** Sur `sequencesimu`, k-means et la CAH ont une inertie plus basse que Fisher (202,9 et 246,6 contre 300,6) mais des classes non contiguës et un accord faible avec lui (ARI d'environ 0,39). Sur `aiguillage`, ils retrouvent quasiment la vraie partition (ARI de 0,943 et 0,859) mais produisent 9 et 7 changements de classe au lieu de 3. Fisher est le seul à la retrouver exactement ; en contrepartie, il est plus lent (0,66 s contre moins de 0,06 s). Le choix dépend de l'objectif : si les classes doivent être des segments temporels, la contrainte d'ordre est indispensable.
 
 ---
 
 ## 6. Conclusion
 
-[À COMPLÉTER : rappel de ce qui a été fait (implémentation et validation de l'algorithme de Fisher, deux applications), des principaux résultats chiffrés (ARI, ruptures retrouvées), de l'apport de la contrainte d'ordre, et d'une ou deux perspectives, par exemple des sommes cumulées pour accélérer le calcul de $D$, ou un critère de sélection de $K$ tel que BIC ou un critère pénalisé.]
+Nous avons implémenté l'algorithme de programmation dynamique de Fisher, validé par des tests automatiques, puis comparé ses segmentations à celles de k-means et de la CAH sur deux jeux de données. Sur `sequencesimu`, la méthode du coude conduit à $K = 4$ et Fisher retrouve quatre segments contigus, alors que k-means et la CAH produisent des classes dispersées dans le temps (75 et 45 changements de classe). Sur `aiguillage`, Fisher retrouve exactement la vraie partition (ARI de 1, ruptures en 36, 76 et 121), contre un ARI de 0,943 pour k-means et de 0,859 pour la CAH.
+
+La contrainte d'ordre est donc décisive quand les classes sont des segments temporels, même si elle donne une inertie plus élevée que les méthodes sans contrainte. Deux perspectives : accélérer le calcul de $D$ grâce aux sommes cumulées ($O(n^2 p)$ au lieu de $O(n^3 p)$), et utiliser un critère pénalisé comme le BIC pour choisir $K$ de façon moins subjective que le coude.
 
 <div style="page-break-after: always;"></div>
 
@@ -268,7 +280,22 @@ La dimension élevée ($p = 552$) ne pose pas de difficulté pour le critère, q
 *Tableau 3 : matrice de confusion de Fisher sur `aiguillage` (lignes : vraie classe, colonnes : classe estimée).*
 
 <a id="tab-confusion-autres"></a>
-**[Tableau 4 : matrices de confusion de k-means et de la CAH.]** Attention : les numéros de classes sont arbitraires pour k-means et la CAH, il faut apparier les classes avant de calculer une erreur de classement.
+
+| vraie \ k-means | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| 1 | 0 | 1 | 0 | 34 |
+| 2 | 0 | 38 | 0 | 2 |
+| 3 | 45 | 0 | 0 | 0 |
+| 4 | 0 | 0 | 20 | 0 |
+
+| vraie \ CAH | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| 1 | 0 | 7 | 0 | 28 |
+| 2 | 0 | 39 | 0 | 1 |
+| 3 | 45 | 0 | 0 | 0 |
+| 4 | 0 | 0 | 20 | 0 |
+
+*Tableau 4 : matrices de confusion de k-means (haut) et de la CAH (bas). Les numéros de classes sont arbitraires : l'erreur de classement est calculée après appariement optimal des classes.*
 
 <a id="fig-5"></a>
 <div style="text-align: center; margin: 10px 0;">
@@ -276,34 +303,14 @@ La dimension élevée ($p = 552$) ne pose pas de difficulté pour le critère, q
   <p style="font-style: italic; font-size: 0.9em; margin-top: 4px;">Figure 5 : vraie partition (haut) et partition de Fisher (bas) pour $K = 4$ ; les paliers et les ruptures coïncident.</p>
 </div>
 
-<!-- Images déjà disponibles pour la comparaison : images/aiguillage_labels.png -->
 <a id="fig-6"></a>
-**[Figure 6 : séquence colorée par la vraie partition et par chaque méthode (Fisher, k-means, CAH).]**
+<div style="text-align: center; margin: 10px 0;">
+  <img src="images/aiguillage_labels.png" alt="Figure 6" style="width: 72%;">
+  <p style="font-style: italic; font-size: 0.9em; margin-top: 4px;">Figure 6 : vraie partition et partitions de Fisher, k-means et CAH pour $K = 4$.</p>
+</div>
 
 ### A.2 Code source
 
 Le code Python complet (`fisher.py`, `utils.py`, `autres_algos.py`, `test_fisher.py`, `main.py`) est fourni avec ce rapport. *[Ne pas recopier le code dans le rapport, pour respecter la limite de 10 pages.]*
 
 ---
-
-## Notes de rédaction (à supprimer avant le rendu)
-
-**Budget de pages (10 maximum)**
-
-| Section | Pages | Responsable |
-|---|---|---|
-| 1. Introduction | 0,5 | B |
-| 2. Méthode | 2 | A |
-| 3. Données simulées | 2,5 | A (rédaction), B (comparaison) |
-| 4. Données réelles | 2,5 | B |
-| 5. Discussion | 1,5 | A et B |
-| 6. Conclusion | 0,5 | A et B |
-
-**Checklist avant rendu**
-
-- [ ] Chaque figure est numérotée, légendée et citée dans le texte.
-- [ ] Les chiffres du texte sont identiques à ceux produits par le code.
-- [ ] Les deux autres méthodes sont les mêmes pour les deux jeux de données.
-- [ ] Le nombre de pages est inférieur ou égal à 10 après export PDF.
-- [ ] Tous les `[À COMPLÉTER]` ont été remplacés ou supprimés.
-- [ ] Les images sont dans le dossier `images/` à côté du fichier markdown.
