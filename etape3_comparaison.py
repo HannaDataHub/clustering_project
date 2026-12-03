@@ -1,4 +1,4 @@
-"""Étape 3, partie B : k-means et CAH sur sequencesimu, comparaison à Fisher."""
+"""Étape 3: k-means et CAH sur sequencesimu & comparaison à Fisher"""
 import numpy as np
 import matplotlib.pyplot as plt
 from utils import (load_table, plot_segmentation, ari, inertie_intra,
@@ -7,7 +7,7 @@ from autres_algos import kmeans_labels, cah_labels
 
 X = load_table("data/sequencesimu.txt", sep=r"\s+", header=0).to_numpy(dtype=float)
 
-# ---------- 3B : inertie pour plusieurs K ----------
+# ---------- inertie pour plusieurs K ----------
 Ks = range(1, 9)
 in_km = [inertie_intra(X, kmeans_labels(X, k)) for k in Ks]
 in_cah = [inertie_intra(X, cah_labels(X, k)) for k in Ks]
@@ -21,12 +21,12 @@ plt.legend()
 plt.tight_layout()
 plt.savefig("coude_autres.png", dpi=150)
 
-# ---------- 3B' : K choisi à deux avec A ----------
-K = 4   # choisi à deux avec A, après avoir regardé coude_simule.png
+# ---------- K choisi ----------
+K = 4   # choisi par rapport :coude_simule.png
 lab_km = kmeans_labels(X, K)
 lab_cah = cah_labels(X, K)
 
-# ---------- 3B'' : comparaison avec Fisher (fichiers de A) ----------
+# ---------- comparaison avec Fisher ----------
 lab_fisher = np.load("lab_fisher_simu.npy")
 t_fisher = np.load("t_fisher_simu.npy")
 

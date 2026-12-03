@@ -30,7 +30,7 @@ def partie_simulee(kmax=8):
 def partie_reelle(K=4):
     df_aigu = load_table("data/aiguillage.txt", sep=",", header=None)
     X, vrai = split_aiguillage(df_aigu)
-    X, vrai = X[:140], vrai[:140]      # les 140 premières observations
+    X, vrai = X[:140], vrai[:140]      #140 premières observations
 
     t, lab_fisher, C, _ = clustfisher(X, K)
     lab_km = kmeans_labels(X, K)

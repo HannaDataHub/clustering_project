@@ -1,4 +1,4 @@
-"""Étape 4, part B : k-means et CAH sur aiguillage (K = 4), face à la vraie partition."""
+"""Étape 4: k-means et CAH sur aiguillage (K = 4), face à la vraie partition."""
 import os
 import numpy as np
 from utils import (load_table, split_aiguillage, ari, confusion, inertie_intra, points_de_rupture, plot_labels)

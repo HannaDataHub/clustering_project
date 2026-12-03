@@ -1,4 +1,4 @@
-"""Outils : chargement, tracés, mesures de comparaison (Personne B)."""
+"""Outils : chargement, tracés, mesures de comparaison"""
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt

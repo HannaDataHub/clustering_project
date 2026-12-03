@@ -1,4 +1,4 @@
-"""Étape 4A : Fisher (K = 4) sur les données aiguillage, comparé à la vraie partition."""
+"""Étape 4:Fisher (K = 4) sur les données aiguillage + comparé à la vraie partition."""
 import time
 import numpy as np
 import matplotlib.pyplot as plt

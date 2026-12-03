@@ -1,8 +1,8 @@
 """Algorithme de programmation dynamique de Fisher.
 
-a, b, t indexés à partir de 1, bornes incluses.
-En interne, D, M et A sont alloués avec une ligne/colonne 0 inutilisée.
-Seule la sortie M est recoupée en (n, K).
+a, b et t indexés à partir de 1 (bornes incluses)
+D, M et A sont alloués avec une ligne/colonne 0 inutilisée
+Seule sortie M est recoupée en (n, K).
 """
 import numpy as np
 

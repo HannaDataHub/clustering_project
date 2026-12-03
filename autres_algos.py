@@ -1,6 +1,6 @@
-"""Autres algorithmes de clustering (Personne B).
-
-Tous prennent X (n, p) et K, et renvoient un vecteur de labels (n,).
+"""
+Autres algorithmes de clustering
+Tous prennent X (n, p) et K, et renvoient un vecteur de labels (n)
 """
 from sklearn.cluster import KMeans, AgglomerativeClustering
 from sklearn.mixture import GaussianMixture
